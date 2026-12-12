@@ -1,4 +1,4 @@
-# Installs the C Engineer: Completed addon for World of Warcraft: Forever.
+# Installs or updates the C Engineer: Completed addon for World of Warcraft: Forever.
 param(
     [string]$WowPath,  # WoW folder; skips detection and the folder picker
     [string]$ZipPath   # install from a local zip instead of downloading
@@ -83,6 +83,18 @@ function Select-WowFolder([string]$Title) {
     }
 }
 
+function Get-AddonVersion([string]$Folder) {
+    $line = Select-String -Path "$Folder\*.toc" -Pattern '^## Version:\s*(.+?)\s*$' | Select-Object -First 1
+    if ($line) { $line.Matches[0].Groups[1].Value } else { 'unknown version' }
+}
+
+# Lists every file with its hash, so two copies of the addon can be compared.
+function Get-AddonFingerprint([string]$Folder) {
+    $files = Get-ChildItem -LiteralPath $Folder -Recurse -File |
+        ForEach-Object { "$($_.Directory.Name)\$($_.Name) $((Get-FileHash -LiteralPath $_.FullName).Hash)" }
+    ($files | Sort-Object) -join "`n"
+}
+
 function Install-CEngineerCompleted([string]$WowPath, [string]$ZipPath) {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
@@ -110,7 +122,8 @@ function Install-CEngineerCompleted([string]$WowPath, [string]$ZipPath) {
 
     $target = "$forever\Interface\AddOns\$name"
     if (Test-Path -LiteralPath "$target\.git") {
-        throw "'$target' is a git checkout. Update it with git pull instead."
+        Write-Host "Nothing was changed: $target is a git clone. Use git pull there to update it."
+        return
     }
 
     $temp = Join-Path ([IO.Path]::GetTempPath()) "$name-$([guid]::NewGuid())"
@@ -126,17 +139,31 @@ function Install-CEngineerCompleted([string]$WowPath, [string]$ZipPath) {
         $toc = Get-ChildItem -LiteralPath "$temp\files" -Recurse -Filter "$name.toc" | Select-Object -First 1
         if (-not $toc) { throw 'The download does not contain the addon.' }
 
-        # Remove the old version so files dropped from the addon don't linger.
-        if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force }
-        New-Item -ItemType Directory -Path $target -Force | Out-Null
+        $new = "$temp\$name"
+        New-Item -ItemType Directory -Path $new | Out-Null
         Get-ChildItem -LiteralPath $toc.DirectoryName |
             Where-Object { $_.Name -in 'Sounds', 'LICENSE' -or $_.Extension -in '.toc', '.lua' } |
-            Copy-Item -Destination $target -Recurse
+            Copy-Item -Destination $new -Recurse
+
+        $newVersion = Get-AddonVersion $new
+        $done = "Installed $newVersion to $target"
+        if (Test-Path -LiteralPath $target) {
+            $oldVersion = Get-AddonVersion $target
+            if ((Get-AddonFingerprint $target) -eq (Get-AddonFingerprint $new)) {
+                Write-Host "Already up to date ($oldVersion) in $target"
+                return
+            }
+            $done = "Updated $oldVersion to $newVersion in $target"
+            # Remove the old version so files dropped from the addon don't linger.
+            Remove-Item -LiteralPath $target -Recurse -Force
+        }
+        New-Item -ItemType Directory -Path (Split-Path $target) -Force | Out-Null
+        Copy-Item -LiteralPath $new -Destination $target -Recurse
     } finally {
         Remove-Item -LiteralPath $temp -Recurse -Force
     }
 
-    Write-Host "Installed to $target"
+    Write-Host $done
     Write-Host 'Restart WoW if it is running, then type /cec test in game to hear the sounds.'
 }
 

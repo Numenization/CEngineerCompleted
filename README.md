@@ -12,7 +12,8 @@ irm https://raw.githubusercontent.com/Numenization/CEngineerCompleted/main/insta
 ```
 
 It uses the default WoW location if Forever is there, and opens a folder picker otherwise.
-Run it again to update. Restart WoW afterwards, then type `/cec test` in game to hear every sound.
+Run it again to update; it does nothing if you already have the latest files, or if the addon
+folder is a git clone. Restart WoW afterwards, then type `/cec test` in game to hear every sound.
 
 ## Announcements
 

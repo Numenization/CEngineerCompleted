@@ -13,17 +13,72 @@ function Resolve-ForeverPath([string]$Path) {
     if (Test-Path -LiteralPath $Path -PathType Container) { $Path }
 }
 
-function Select-WowFolder([string]$Message) {
+# Windows PowerShell only wraps the old tree-style folder picker, so this calls
+# the Explorer one (IFileDialog) directly. The unused methods hold vtable slots.
+$folderPickerSource = @'
+using System;
+using System.Runtime.InteropServices;
+
+public static class CEngineerFolderPicker
+{
+    [ComImport, Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7")]
+    class FileOpenDialog { }
+
+    [ComImport, Guid("42F85136-DB7E-439C-85F1-E4075D135FC8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IFileDialog
+    {
+        [PreserveSig] int Show(IntPtr owner);
+        void SetFileTypes(); void SetFileTypeIndex(); void GetFileTypeIndex();
+        void Advise(); void Unadvise();
+        void SetOptions(uint options);
+        void GetOptions(out uint options);
+        void SetDefaultFolder(); void SetFolder(); void GetFolder(); void GetCurrentSelection();
+        void SetFileName(); void GetFileName();
+        void SetTitle([MarshalAs(UnmanagedType.LPWStr)] string title);
+        void SetOkButtonLabel(); void SetFileNameLabel();
+        void GetResult(out IShellItem item);
+    }
+
+    [ComImport, Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IShellItem
+    {
+        void BindToHandler(); void GetParent();
+        void GetDisplayName(uint form, [MarshalAs(UnmanagedType.LPWStr)] out string name);
+    }
+
+    const uint PickFolders = 0x20, ForceFileSystem = 0x40, FileSystemPath = 0x80058000;
+    const int Cancelled = unchecked((int)0x800704C7);
+
+    // Returns null if cancelled.
+    public static string Show(IntPtr owner, string title)
+    {
+        var dialog = (IFileDialog)new FileOpenDialog();
+        uint options;
+        dialog.GetOptions(out options);
+        dialog.SetOptions(options | PickFolders | ForceFileSystem);
+        dialog.SetTitle(title);
+
+        int result = dialog.Show(owner);
+        if (result == Cancelled) return null;
+        Marshal.ThrowExceptionForHR(result);
+
+        IShellItem item;
+        dialog.GetResult(out item);
+        string path;
+        item.GetDisplayName(FileSystemPath, out path);
+        return path;
+    }
+}
+'@
+
+function Select-WowFolder([string]$Title) {
+    if (-not ('CEngineerFolderPicker' -as [type])) { Add-Type -TypeDefinition $folderPickerSource }
     Add-Type -AssemblyName System.Windows.Forms
-    $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
-    $dialog.Description = $Message
-    $dialog.ShowNewFolderButton = $false
     # A topmost owner keeps the dialog from opening behind the PowerShell window.
     $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
     try {
-        if ($dialog.ShowDialog($owner) -eq 'OK') { $dialog.SelectedPath }
+        [CEngineerFolderPicker]::Show($owner.Handle, $Title)
     } finally {
-        $dialog.Dispose()
         $owner.Dispose()
     }
 }
@@ -40,13 +95,16 @@ function Install-CEngineerCompleted([string]$WowPath, [string]$ZipPath) {
         if (-not $forever) { throw "No _forever_ folder found in '$WowPath'." }
     } else {
         $forever = Resolve-ForeverPath "${env:ProgramFiles(x86)}\World of Warcraft"
-        $message = 'WoW: Forever is not in the default location. Select your World of Warcraft folder.'
+        $title = 'Select your World of Warcraft folder'
+        if (-not $forever) { Write-Host "WoW: Forever is not in the default location. $title." }
         while (-not $forever) {
-            Write-Host $message
-            $folder = Select-WowFolder $message
+            $folder = Select-WowFolder $title
             if (-not $folder) { Write-Host 'Cancelled.'; return }
             $forever = Resolve-ForeverPath $folder
-            $message = "WoW: Forever was not found in '$folder'. Select your World of Warcraft folder."
+            if (-not $forever) {
+                Write-Host "WoW: Forever was not found in '$folder'."
+                $title = 'Forever was not found there. Select your World of Warcraft folder'
+            }
         }
     }
 

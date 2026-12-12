@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: C Engineer: Completed
+## Notes: C Engineer announces your level ups.
+## Author: Numenization
+## Version: 0.1.0
+
+Core.lua

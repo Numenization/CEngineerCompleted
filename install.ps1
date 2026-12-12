@@ -17,7 +17,8 @@ function Install-CEngineerCompleted([string]$WowPath, [string]$ZipPath) {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
     $name = 'CEngineerCompleted'
-    $url = "https://github.com/Numenization/$name/archive/refs/heads/main.zip"
+    # github.com/.../archive links can return a web page to PowerShell instead of the zip.
+    $url = "https://codeload.github.com/Numenization/$name/zip/refs/heads/main"
 
     if ($WowPath) {
         $forever = Resolve-ForeverPath $WowPath

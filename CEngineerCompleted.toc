@@ -1,7 +1,11 @@
 ## Interface: 16001
 ## Title: C Engineer: Completed
-## Notes: C Engineer announces your level ups.
+## Notes: C Engineer announces your achievements.
 ## Author: Numenization
-## Version: 0.1.0
+## Version: 0.2.0
+## SavedVariables: CEngineerCompletedDB
+## SavedVariablesPerCharacter: CEngineerCompletedCharDB
 
-Core.lua
+Announcer.lua
+Triggers.lua
+Settings.lua

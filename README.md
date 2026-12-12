@@ -1,6 +1,6 @@
 # C Engineer: Completed (WoW: Forever)
 
-C Engineer announces your level ups in World of Warcraft: Forever. Inspired by the
+C Engineer announces your achievements in World of Warcraft: Forever. Inspired by the
 [C Engineer: Completed](https://github.com/m0bilebtw/c-engineer-completed) RuneLite plugin by m0bilebtw.
 
 ## Install
@@ -12,7 +12,18 @@ irm https://raw.githubusercontent.com/Numenization/CEngineerCompleted/main/insta
 ```
 
 It uses the default WoW location if Forever is there, and asks for your WoW folder otherwise.
-Run it again to update. Restart WoW afterwards, then type `/cec` in game to test the sound.
+Run it again to update. Restart WoW afterwards, then type `/cec test` in game to hear every sound.
+
+## Announcements
+
+- Level ups
+- Profession, weapon and defense skill ups (every 5 points when they come quickly)
+- Quest turn-ins
+- Deaths
+- The first time each character kills a dungeon or raid boss
+
+Type `/cec` to open the settings, where you can turn each one off, pick a volume
+and turn on chat messages.
 
 ## License
 

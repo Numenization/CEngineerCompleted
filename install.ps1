@@ -61,7 +61,7 @@ function Install-CEngineerCompleted([string]$WowPath, [string]$ZipPath) {
     }
 
     Write-Host "Installed to $target"
-    Write-Host 'Restart WoW if it is running, then type /cec in game to test the sound.'
+    Write-Host 'Restart WoW if it is running, then type /cec test in game to hear the sounds.'
 }
 
 Install-CEngineerCompleted -WowPath $WowPath -ZipPath $ZipPath

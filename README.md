@@ -11,7 +11,7 @@ In PowerShell:
 irm https://raw.githubusercontent.com/Numenization/CEngineerCompleted/main/install.ps1 | iex
 ```
 
-It uses the default WoW location if Forever is there, and asks for your WoW folder otherwise.
+It uses the default WoW location if Forever is there, and opens a folder picker otherwise.
 Run it again to update. Restart WoW afterwards, then type `/cec test` in game to hear every sound.
 
 ## Announcements

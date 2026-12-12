@@ -1,6 +1,6 @@
 # Installs the C Engineer: Completed addon for World of Warcraft: Forever.
 param(
-    [string]$WowPath,  # WoW folder; skips detection and the prompt
+    [string]$WowPath,  # WoW folder; skips detection and the folder picker
     [string]$ZipPath   # install from a local zip instead of downloading
 )
 
@@ -11,6 +11,21 @@ function Resolve-ForeverPath([string]$Path) {
     if ($Path -match '^(.*\\_forever_)(\\.*)?$') { $Path = $Matches[1] }
     else { $Path = "$Path\_forever_" }
     if (Test-Path -LiteralPath $Path -PathType Container) { $Path }
+}
+
+function Select-WowFolder([string]$Message) {
+    Add-Type -AssemblyName System.Windows.Forms
+    $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
+    $dialog.Description = $Message
+    $dialog.ShowNewFolderButton = $false
+    # A topmost owner keeps the dialog from opening behind the PowerShell window.
+    $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
+    try {
+        if ($dialog.ShowDialog($owner) -eq 'OK') { $dialog.SelectedPath }
+    } finally {
+        $dialog.Dispose()
+        $owner.Dispose()
+    }
 }
 
 function Install-CEngineerCompleted([string]$WowPath, [string]$ZipPath) {
@@ -25,11 +40,13 @@ function Install-CEngineerCompleted([string]$WowPath, [string]$ZipPath) {
         if (-not $forever) { throw "No _forever_ folder found in '$WowPath'." }
     } else {
         $forever = Resolve-ForeverPath "${env:ProgramFiles(x86)}\World of Warcraft"
+        $message = 'WoW: Forever is not in the default location. Select your World of Warcraft folder.'
         while (-not $forever) {
-            Write-Host 'WoW: Forever was not found there.'
-            $answer = Read-Host 'Enter your World of Warcraft folder (blank to cancel)'
-            if (-not $answer) { Write-Host 'Cancelled.'; return }
-            $forever = Resolve-ForeverPath $answer
+            Write-Host $message
+            $folder = Select-WowFolder $message
+            if (-not $folder) { Write-Host 'Cancelled.'; return }
+            $forever = Resolve-ForeverPath $folder
+            $message = "WoW: Forever was not found in '$folder'. Select your World of Warcraft folder."
         }
     }
 

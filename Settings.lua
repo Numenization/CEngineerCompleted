@@ -16,6 +16,7 @@ local function GetVolumeOptions()
     options:Add("Quiet", "Quiet")
     options:Add("Normal", "Normal")
     options:Add("Loud", "Loud")
+    options:Add("VeryLoud", "Very loud")
     return options:GetData()
 end
 

@@ -22,6 +22,8 @@ folder is a git clone. Restart WoW afterwards, then type `/cec test` in game to 
 - Quest turn-ins
 - Deaths
 - The first time each character kills a dungeon or raid boss
+- Collection log: the first time each character gets an epic or a dungeon unique (bind-on-pickup
+  blue), and every new mount or pet
 
 Type `/cec` to open the settings, where you can turn each one off, pick a volume
 and turn on chat messages.

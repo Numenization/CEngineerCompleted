@@ -2,10 +2,11 @@
 ## Title: C Engineer: Completed
 ## Notes: C Engineer announces your achievements.
 ## Author: Numenization
-## Version: 0.2.1
+## Version: 0.3.0
 ## SavedVariables: CEngineerCompletedDB
 ## SavedVariablesPerCharacter: CEngineerCompletedCharDB
 
 Announcer.lua
 Triggers.lua
+Collection.lua
 Settings.lua

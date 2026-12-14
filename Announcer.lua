@@ -7,6 +7,9 @@ ns.Kinds = {
     Quest = { setting = "quest", clip = "Quest", duration = 2, text = "Quest: completed." },
     Death = { setting = "death", clip = "Death", duration = 3.2, text = "Dying on my HCIM: completed." },
     Boss = { setting = "boss", clip = "Boss", duration = 2, text = "Combat task: completed." },
+    Epic = { setting = "epic", clip = "Collection", duration = 2.5, text = "Collection log slot: completed." },
+    DungeonUnique = { setting = "dungeonUnique", clip = "Collection", duration = 2.5, text = "Collection log slot: completed." },
+    MountPet = { setting = "mountPet", clip = "Collection", duration = 2.5, text = "Collection log slot: completed." },
 }
 
 -- Clips play one at a time, so they never overlap or cut each other off.

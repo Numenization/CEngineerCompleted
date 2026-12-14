@@ -35,13 +35,17 @@ function ns.RegisterSettings()
     AddCheckbox("death", "Deaths", true, "Announce when you die.")
     AddCheckbox("boss", "First boss kills", true, "Announce the first time each character kills a dungeon or raid boss.")
 
+    AddCheckbox("epic", "New epics", true, "Announce the first time each character gets an epic weapon or piece of armor.")
+    AddCheckbox("dungeonUnique", "New dungeon uniques", true, "Announce the first time each character gets a rare (blue) bind-on-pickup weapon or piece of armor in a dungeon or raid.")
+    AddCheckbox("mountPet", "New mounts and pets", true, "Announce when you add a mount or pet to your collection.")
+
     Settings.RegisterAddOnCategory(category)
 end
 
 SLASH_CENGINEERCOMPLETED1 = "/cec"
 SlashCmdList.CENGINEERCOMPLETED = function(message)
     if message:trim():lower() == "test" then
-        for _, name in ipairs({ "LevelUp", "Quest", "Death", "Boss" }) do
+        for _, name in ipairs({ "LevelUp", "Quest", "Death", "Boss", "Epic" }) do
             ns.Play(ns.Kinds[name], "test")
         end
     elseif InCombatLockdown() then

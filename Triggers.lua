@@ -97,12 +97,15 @@ frame:SetScript("OnEvent", function(self, event, ...)
     elseif ... == ADDON_NAME then
         self:UnregisterEvent("ADDON_LOADED")
         CEngineerCompletedDB = CEngineerCompletedDB or {}
-        CEngineerCompletedCharDB = CEngineerCompletedCharDB or { bossKills = {} }
+        CEngineerCompletedCharDB = CEngineerCompletedCharDB or {}
         ns.db = CEngineerCompletedDB
         ns.charDB = CEngineerCompletedCharDB
+        ns.charDB.bossKills = ns.charDB.bossKills or {}
+        ns.charDB.items = ns.charDB.items or {}
         ns.RegisterSettings()
         for name in pairs(handlers) do
             self:RegisterEvent(name)
         end
+        ns.StartCollection()
     end
 end)
